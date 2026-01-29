@@ -1,29 +1,34 @@
-from spade.agent import Agent
-from spade.behaviour import PeriodicBehaviour
 import asyncio
 from environment import get_disaster_severity
 
-class SensorAgent(Agent):
-    class SenseBehaviour(PeriodicBehaviour):
-        async def run(self):
+class SensorAgent:
+    def __init__(self, name):
+        self.name = name
+        self.running = False
+    
+    async def sense_behaviour(self):
+        while self.running:
             severity = get_disaster_severity()
-            print(f"[SensorAgent] Detected disaster severity: {severity}")
-
-    async def setup(self):
-        print("SensorAgent started")
-        self.add_behaviour(self.SenseBehaviour(period=4))
+            print(f"[{self.name}] Detected disaster severity: {severity}")
+            await asyncio.sleep(4)
+    
+    async def start(self):
+        print(f"{self.name} started")
+        self.running = True
+        await self.sense_behaviour()
+    
+    def stop(self):
+        self.running = False
 
 async def main():
-    agent = SensorAgent("sensor@jabbers.one", "sensorpass")
-    await agent.start(auto_register=True)
+    agent = SensorAgent("SensorAgent")
     print("SensorAgent is now running. Press CTRL+C to stop.")
     
     try:
-        while True:
-            await asyncio.sleep(1)
+        await agent.start()
     except KeyboardInterrupt:
-        print("\nStopping SensorAgent...")
-        await agent.stop()
+        agent.stop()
+        print("\nSensorAgent stopped")
 
 if __name__ == "__main__":
     asyncio.run(main())
